@@ -22,7 +22,7 @@ services:
       # DB_DATABASE: jobtrackr
       # DB_USERNAME: jobtrackr
       # DB_PASSWORD: secret
-      VITE_DEV_SERVER_URL: http://localhost:5173
+      VITE_DEV_SERVER_URL: http://127.0.0.1:5173
     volumes:
       - .:/var/www/html
       - vendor:/var/www/html/vendor

@@ -43,7 +43,7 @@ export default function AppBottomNavLayout({ children }: AppLayoutProps) {
                 <div className="mx-auto flex h-[74px] max-w-screen-2xl items-center gap-10">
                     <Link
                         href="/applications"
-                        prefetch
+                        prefetch="click"
                         className="flex items-center"
                     >
                         <AppLogo />
@@ -60,7 +60,9 @@ export default function AppBottomNavLayout({ children }: AppLayoutProps) {
                                 <Link
                                     key={item.title}
                                     href={item.href}
-                                    prefetch={!disabledForOnboarding}
+                                    prefetch={
+                                        disabledForOnboarding ? false : 'click'
+                                    }
                                     onClick={(event) => {
                                         if (!disabledForOnboarding) {
                                             return;

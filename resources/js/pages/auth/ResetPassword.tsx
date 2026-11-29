@@ -28,11 +28,8 @@ function SideContent() {
     return (
         <div className="flex h-full flex-col gap-8 rounded-md bg-[#17201b] p-6 text-white shadow-2xl ring-1 shadow-black/20 ring-white/10 sm:p-8 lg:min-h-[500px]">
             <div className="space-y-3">
-                <p className="text-sm font-medium text-[#f3c76a]">
-                    Password reset
-                </p>
                 <h2 className="text-3xl font-semibold">
-                    Secure your account and return to your workspace.
+                    Reset your password
                 </h2>
                 <p className="text-white/70">
                     Create a new password, then continue managing applications,
@@ -159,7 +156,7 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                             tabIndex={2}
                             autoComplete="new-password"
                             autoFocus
-                            placeholder="Password"
+                            placeholder="Enter new password"
                             passwordrules={passwordRules}
                             aria-invalid={!!form.errors.password}
                         />
@@ -183,7 +180,7 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                             }}
                             tabIndex={3}
                             autoComplete="new-password"
-                            placeholder="Confirm password"
+                            placeholder="Enter new password again"
                             passwordrules={passwordRules}
                             aria-invalid={!!form.errors.password_confirmation}
                         />

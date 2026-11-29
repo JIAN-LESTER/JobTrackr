@@ -93,13 +93,7 @@ function getPasswordRequirements(
     return requirements;
 }
 
-function PasswordInstructions({ minimumLength }: { minimumLength: number }) {
-    return (
-        <p className="text-sm text-muted-foreground">
-            Use at least {minimumLength} characters and a strong password.
-        </p>
-    );
-}
+
 
 const registerErrorMessage = (errors?: RegisterErrors) => {
     const source = errors?.default || errors;
@@ -114,11 +108,9 @@ function SideContent() {
     return (
         <div className="flex h-full flex-col gap-8 rounded-md bg-[#17201b] p-6 text-white shadow-2xl ring-1 shadow-black/20 ring-white/10 sm:p-8 lg:min-h-[500px]">
             <div className="space-y-3">
-                <p className="text-sm font-medium text-[#f3c76a]">
-                    Account setup
-                </p>
+             
                 <h2 className="text-3xl font-semibold">
-                    Start with a clean system for every opportunity.
+                    Create your JobTrackr account
                 </h2>
                 <p className="text-white/70">
                     Create your account, set your password, then begin tracking
@@ -130,28 +122,27 @@ function SideContent() {
                 <div className="flex gap-3">
                     <MailCheck className="mt-0.5 size-5 text-[#f3c76a]" />
                     <div>
-                        <p className="font-medium">Verify your email</p>
+                        <p className="font-medium">Enter valid email</p>
                         <p className="text-white/65">
-                            Confirm your address before opening your workspace.
+                            Choose an email address you can access to verify your account.
                         </p>
                     </div>
                 </div>
                 <div className="flex gap-3">
                     <ShieldCheck className="mt-0.5 size-5 text-[#f3c76a]" />
                     <div>
-                        <p className="font-medium">Protect your access</p>
+                        <p className="font-medium">Secure your password</p>
                         <p className="text-white/65">
-                            Choose a password that keeps your job search data
-                            secure.
+                            Choose a password that is strong and 8 or more characters long.
                         </p>
                     </div>
                 </div>
                 <div className="flex gap-3">
                     <ListTodo className="mt-0.5 size-5 text-[#f3c76a]" />
                     <div>
-                        <p className="font-medium">Build your pipeline</p>
+                        <p className="font-medium">Confirm your password</p>
                         <p className="text-white/65">
-                            Add applications and keep the next action visible.
+                            Enter your password again to confirm it.
                         </p>
                     </div>
                 </div>
@@ -315,7 +306,7 @@ export default function Register({
                                     email: undefined,
                                 }));
                             }}
-                            placeholder="email@example.com"
+                            placeholder="Enter email address"
                             aria-invalid={!!validationErrors.email}
                             aria-describedby={
                                 validationErrors.email
@@ -349,13 +340,11 @@ export default function Register({
                                     password_confirmation: undefined,
                                 }));
                             }}
-                            placeholder="Password"
+                            placeholder="Enter password"
                             passwordrules={passwordRules}
                             aria-invalid={!!validationErrors.password}
                         />
-                        <PasswordInstructions
-                            minimumLength={minimumPasswordLength}
-                        />
+                   
                         <InputError message={validationErrors.password} />
                     </div>
 
@@ -379,7 +368,7 @@ export default function Register({
                                     password_confirmation: undefined,
                                 }));
                             }}
-                            placeholder="Confirm password"
+                            placeholder="Enter password again"
                             passwordrules={passwordRules}
                             aria-invalid={
                                 !!validationErrors.password_confirmation

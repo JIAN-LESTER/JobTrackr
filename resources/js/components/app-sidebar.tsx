@@ -38,7 +38,7 @@ export function AppSidebar() {
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
-                            <Link href="/applications" prefetch>
+                            <Link href="/applications" prefetch="click">
                                 <AppLogo />
                             </Link>
                         </SidebarMenuButton>

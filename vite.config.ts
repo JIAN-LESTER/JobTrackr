@@ -13,7 +13,11 @@ export default defineConfig({
         host: '0.0.0.0',
         port: 5173,
         strictPort: true,
-        origin: 'http://localhost:5173',
+        // Keep browser requests on the same IPv4 listener as this project.
+        // Another Vite server can otherwise occupy [::1]:5173 and receive
+        // JobTrackr's React Refresh and HMR requests when `localhost` resolves
+        // to IPv6.
+        origin: 'http://127.0.0.1:5173',
 
         watch: {
             usePolling: true,
@@ -34,7 +38,7 @@ export default defineConfig({
         },
 
         hmr: {
-            host: 'localhost',
+            host: '127.0.0.1',
             port: 5173,
         },
     },

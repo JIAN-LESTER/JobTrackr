@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Application;
+use App\Models\ApplicationStatusHistory;
+use App\Models\Company;
 use App\Models\Document;
 use App\Models\ResumeAnalysis;
 use App\Services\DocumentStorage;
@@ -13,6 +15,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -66,19 +69,55 @@ class ResumeAnalysisController extends Controller
 
         $data = $request->validate([
             'job_source' => ['required', 'string', 'in:application,custom'],
-            'job_application_id' => ['required', 'integer', 'exists:applications,application_id'],
-            'custom_job_title' => ['nullable', 'string', 'max:255'],
+            'job_application_id' => ['nullable', 'required_if:job_source,application', 'integer', 'exists:applications,application_id'],
+            'custom_job_title' => ['nullable', 'required_if:job_source,custom', 'string', 'max:255'],
             'custom_company_name' => ['nullable', 'string', 'max:255'],
-            'job_description' => ['nullable', 'string', 'max:20000'],
+            'job_description' => ['nullable', 'required_if:job_source,custom', 'string', 'max:20000'],
             'job_post_url' => ['nullable', 'url', 'max:255'],
             'resume_source' => ['required', 'string', 'in:document,upload'],
             'resume_document_id' => ['nullable', 'integer', 'exists:documents,document_id'],
             'resume_file' => ['nullable', 'file', 'mimes:pdf,docx,txt', 'max:5120'],
         ]);
 
-        /** @var Application $application */
-        $application = Application::query()->findOrFail($data['job_application_id']);
-        abort_unless((string) $application->user_id === (string) $request->user()->getKey(), 404);
+        /** @var Application|null $application */
+        $application = isset($data['job_application_id'])
+            ? Application::query()->findOrFail($data['job_application_id'])
+            : null;
+
+        if ($application) {
+            abort_unless((string) $application->user_id === (string) $request->user()->getKey(), 404);
+        }
+
+        if (! $application && $data['job_source'] === 'custom') {
+            $companyName = $this->cleanCompanyName($data['custom_company_name'] ?? null) ?? 'Unknown company';
+            $application = DB::transaction(function () use ($companyName, $data, $request): Application {
+                $company = Company::firstOrCreate(['name' => $companyName]);
+                $application = Application::create([
+                    'user_id' => $request->user()->getKey(),
+                    'company_id' => $company->getKey(),
+                    'job_title' => trim((string) $data['custom_job_title']),
+                    'status' => 'saved',
+                    'job_post_url' => ($data['job_post_url'] ?? null) ?: null,
+                    'job_description' => trim((string) ($data['job_description'] ?? '')),
+                ]);
+                ApplicationStatusHistory::create([
+                    'job_application_id' => $application->getKey(),
+                    'old_status' => null,
+                    'new_status' => 'saved',
+                    'remarks' => 'Application created from resume analysis.',
+                ]);
+
+                return $application;
+            });
+
+            Log::info('Resume analysis created an application from custom job details.', [
+                'user_id' => $request->user()->getKey(),
+                'application_id' => $application->getKey(),
+                'company_id' => $application->company_id,
+            ]);
+        }
+
+        abort_unless($application instanceof Application, 422, 'Select an application or enter custom job details.');
         Log::info('Resume analysis application resolved.', [
             'user_id' => $request->user()->getKey(),
             'application_id' => $application->getKey(),
