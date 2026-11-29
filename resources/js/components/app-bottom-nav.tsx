@@ -39,7 +39,7 @@ export function AppBottomNav() {
                         <Link
                             key={item.title}
                             href={item.href}
-                            prefetch
+                            prefetch="click"
                             className={cn(
                                 'flex min-h-12 flex-col items-center justify-center gap-1 rounded-md px-2 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground',
                                 active && 'bg-primary text-primary-foreground',
@@ -53,7 +53,7 @@ export function AppBottomNav() {
 
                 <Link
                     href={profileHref}
-                    prefetch
+                    prefetch="click"
                     className={cn(
                         'flex min-h-12 flex-col items-center justify-center gap-1 rounded-md px-2 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground',
                         profileActive && 'bg-primary text-primary-foreground',
