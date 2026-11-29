@@ -33,11 +33,8 @@ function SideContent() {
     return (
         <div className="flex h-full flex-col gap-8 rounded-md bg-[#17201b] p-6 text-white shadow-2xl ring-1 shadow-black/20 ring-white/10 sm:p-8 lg:min-h-[500px]">
             <div className="space-y-3">
-                <p className="text-sm font-medium text-[#f3c76a]">
-                    Account recovery
-                </p>
                 <h2 className="text-3xl font-semibold">
-                    Get back to your job search without losing momentum.
+                    Forgot your password?
                 </h2>
                 <p className="text-white/70">
                     Request a secure reset link and return to your saved roles,
@@ -58,7 +55,7 @@ function SideContent() {
                 <div className="flex gap-3">
                     <ShieldCheck className="mt-0.5 size-5 text-[#f3c76a]" />
                     <div>
-                        <p className="font-medium">Secure by design</p>
+                        <p className="font-medium">Click the reset link</p>
                         <p className="text-white/65">
                             Reset links are tied to your account request.
                         </p>
@@ -196,7 +193,7 @@ export default function ForgotPassword({
                             autoFocus
                             tabIndex={1}
                             autoComplete="email"
-                            placeholder="email@example.com"
+                            placeholder="Enter email address"
                             aria-invalid={!!validationErrors.email}
                         />
                         <InputError message={validationErrors.email} />

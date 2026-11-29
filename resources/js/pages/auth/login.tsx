@@ -51,15 +51,13 @@ function SideContent() {
     return (
         <div className="flex h-full flex-col gap-8 rounded-md bg-[#17201b] p-6 text-white shadow-2xl ring-1 shadow-black/20 ring-white/10 sm:p-8 lg:min-h-[500px]">
             <div className="space-y-3">
-                <p className="text-sm font-medium text-[#f3c76a]">
-                    JobTrackr workspace
-                </p>
+          
                 <h2 className="text-3xl font-semibold">
-                    Pick up exactly where your job search left off.
+                    Your Personal Job Application Tracker
                 </h2>
                 <p className="text-white/70">
                     Review saved roles, upcoming interviews, follow-ups, and
-                    notes from one organized dashboard.
+                    analyze your resume from one organized system.
                 </p>
             </div>
 
@@ -85,9 +83,9 @@ function SideContent() {
                 <div className="flex gap-3">
                     <Bell className="mt-0.5 size-5 text-[#f3c76a]" />
                     <div>
-                        <p className="font-medium">Follow-ups remembered</p>
+                        <p className="font-medium">Resume Analysis</p>
                         <p className="text-white/65">
-                            See what needs attention before it slips away.
+                            See how your resume performs against the job.
                         </p>
                     </div>
                 </div>
@@ -301,7 +299,7 @@ export default function Login({
                             }}
                             tabIndex={2}
                             autoComplete="current-password"
-                            placeholder="Enter Password"
+                            placeholder="Enter password"
                             aria-invalid={!!validationErrors.password}
                         />
                         <InputError message={validationErrors.password} />
