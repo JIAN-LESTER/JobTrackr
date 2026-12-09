@@ -50,13 +50,22 @@ import type {
 type Props = {
     applications: Application[];
     resumeDocuments: ResumeDocument[];
-    analyses: ResumeAnalysis[];
+    analyses: PaginatedAnalyses;
     selectedApplicationId: number | null;
     dailyLimit: number;
     analysesToday: number;
     nextResetAt: string;
     cooldownMinutes: number;
     cooldownSecondsRemaining: number;
+};
+
+type PaginatedAnalyses = {
+    data: ResumeAnalysis[];
+    links: Array<{ url: string | null; label: string; active: boolean }>;
+    current_page: number;
+    from: number | null;
+    to: number | null;
+    total: number;
 };
 
 type ResumeSource = 'document' | 'upload';
@@ -207,6 +216,11 @@ const formatCooldown = (seconds: number) => {
 const secondsBetween = (endTime: number, currentTime: number) =>
     Math.max(0, Math.ceil((endTime - currentTime) / 1000));
 
+const cleanPageLabel = (label: string) =>
+    label
+        .replace('&laquo; Previous', 'Previous')
+        .replace('Next &raquo;', 'Next');
+
 const genericCompanyNames = ['Imported', 'Unknown company', 'Website'];
 const genericApplicationTitles = ['Application', 'Imported job'];
 
@@ -328,9 +342,10 @@ export default function AnalyzeResume({
     });
     const errors = form.errors as FormErrors;
     const remaining = Math.max(0, dailyLimit - analysesToday);
-    const currentAnalysisId = analyses[0]?.resume_analysis_id;
-    const [openAnalysisIds, setOpenAnalysisIds] = useState<number[]>([]);
-    const [closedAnalysisIds, setClosedAnalysisIds] = useState<number[]>([]);
+    const currentAnalysisId = analyses.data[0]?.resume_analysis_id;
+    const [openAnalysisId, setOpenAnalysisId] = useState<number | null>(
+        currentAnalysisId ?? null,
+    );
     const [isApplicationDetailsOpen, setIsApplicationDetailsOpen] =
         useState(false);
     const [isApplicationModalOpen, setIsApplicationModalOpen] = useState(false);
@@ -414,6 +429,10 @@ export default function AnalyzeResume({
 
         return () => window.clearInterval(timer);
     }, [cooldownSecondsRemaining]);
+
+    useEffect(() => {
+        setOpenAnalysisId(currentAnalysisId ?? null);
+    }, [currentAnalysisId, analyses.current_page]);
 
     const selectApplication = (value: string) => {
         setSubmitError(null);
@@ -534,20 +553,7 @@ export default function AnalyzeResume({
     };
 
     const toggleAnalysisCard = (id: number, open: boolean) => {
-        setClosedAnalysisIds((ids) => {
-            if (!open) {
-                return ids.includes(id) ? ids : [...ids, id];
-            }
-
-            return ids.filter((closedId) => closedId !== id);
-        });
-        setOpenAnalysisIds((ids) => {
-            if (open) {
-                return ids.includes(id) ? ids : [...ids, id];
-            }
-
-            return ids.filter((openId) => openId !== id);
-        });
+        setOpenAnalysisId(open ? id : null);
     };
 
     const openApplicationDetails = () => {
@@ -1132,8 +1138,8 @@ export default function AnalyzeResume({
                         </div>
                     </form>
 
-                    <section className="space-y-4">
-                        <div className="rounded-lg border border-[#cbd8cf] bg-[#f8faf7] p-4 shadow-sm dark:border-[#33463a] dark:bg-[#16231c]">
+                    <section className="flex min-w-0 flex-col gap-4 xl:sticky xl:top-4 xl:max-h-[calc(100dvh-14rem)]">
+                        <div className="shrink-0 rounded-lg border border-[#cbd8cf] bg-[#f8faf7] p-4 shadow-sm dark:border-[#33463a] dark:bg-[#16231c]">
                             <h2 className="font-semibold">Analysis results</h2>
                             <p className="mt-1 text-sm text-muted-foreground">
                                 Open a result to review the match overview,
@@ -1141,41 +1147,104 @@ export default function AnalyzeResume({
                                 improvements in order.
                             </p>
                         </div>
-                        {analyses.map((item) => (
-                            <AnalysisCard
-                                key={item.resume_analysis_id}
-                                item={item}
-                                isOpen={
-                                    openAnalysisIds.includes(
-                                        item.resume_analysis_id,
-                                    ) ||
-                                    (item.resume_analysis_id ===
-                                        currentAnalysisId &&
-                                        !closedAnalysisIds.includes(
+                        <div
+                            className="min-h-0 space-y-4 xl:overflow-y-auto xl:pr-1"
+                            role="region"
+                            aria-label="Analysis results"
+                            tabIndex={0}
+                        >
+                            {analyses.data.map((item) => (
+                                <AnalysisCard
+                                    key={item.resume_analysis_id}
+                                    item={item}
+                                    isOpen={
+                                        openAnalysisId === item.resume_analysis_id
+                                    }
+                                    onOpenChange={(open) =>
+                                        toggleAnalysisCard(
                                             item.resume_analysis_id,
-                                        ))
-                                }
-                                onOpenChange={(open) =>
-                                    toggleAnalysisCard(
-                                        item.resume_analysis_id,
-                                        open,
-                                    )
-                                }
-                            />
-                        ))}
-                        {!analyses.length && (
-                            <div className="rounded-lg border border-dashed border-[#aebfb3] bg-[#f8faf7]/60 p-8 text-center dark:border-[#405649] dark:bg-[#16231c]/60">
-                                <FileSearch className="mx-auto size-7 text-[#3f7252] dark:text-[#8fd0a5]" />
-                                <h3 className="mt-4 font-semibold">
-                                    No resume analyses yet
-                                </h3>
-                                <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground">
-                                    Complete the three steps to see your match
-                                    score, missing skills, useful keywords, and
-                                    prioritized resume improvements here.
+                                            open,
+                                        )
+                                    }
+                                />
+                            ))}
+                            {!analyses.data.length && (
+                                <div className="rounded-lg border border-dashed border-[#aebfb3] bg-[#f8faf7]/60 p-8 text-center dark:border-[#405649] dark:bg-[#16231c]/60">
+                                    <FileSearch className="mx-auto size-7 text-[#3f7252] dark:text-[#8fd0a5]" />
+                                    <h3 className="mt-4 font-semibold">
+                                        No resume analyses yet
+                                    </h3>
+                                    <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground">
+                                        Complete the three steps to see your match
+                                        score, missing skills, useful keywords, and
+                                        prioritized resume improvements here.
+                                    </p>
+                                </div>
+                            )}
+                        </div>
+                        {analyses.links.length > 3 ? (
+                            <nav
+                                aria-label="Analysis results pages"
+                                className="flex shrink-0 flex-col gap-2 rounded-lg border border-[#cbd8cf] bg-[#f8faf7] p-3 text-sm shadow-sm dark:border-[#33463a] dark:bg-[#16231c]"
+                            >
+                                <p className="text-muted-foreground">
+                                    Showing {analyses.from ?? 0} to{' '}
+                                    {analyses.to ?? 0} of {analyses.total}
                                 </p>
-                            </div>
-                        )}
+                                <div className="flex flex-wrap gap-1">
+                                    {analyses.links.map((link, index) =>
+                                        link.url ? (
+                                            <Button
+                                                key={`${link.label}-${index}`}
+                                                asChild
+                                                variant={
+                                                    link.active
+                                                        ? 'secondary'
+                                                        : 'outline'
+                                                }
+                                                size="sm"
+                                            >
+                                                <Link
+                                                    href={link.url}
+                                                    only={['analyses']}
+                                                    preserveState
+                                                    preserveScroll
+                                                    aria-current={
+                                                        link.active
+                                                            ? 'page'
+                                                            : undefined
+                                                    }
+                                                    onSuccess={() =>
+                                                        console.info(
+                                                            'Resume analysis page loaded.',
+                                                            { url: link.url },
+                                                        )
+                                                    }
+                                                    onError={() =>
+                                                        console.error(
+                                                            'Resume analysis page could not be loaded.',
+                                                            { url: link.url },
+                                                        )
+                                                    }
+                                                >
+                                                    {cleanPageLabel(link.label)}
+                                                </Link>
+                                            </Button>
+                                        ) : (
+                                            <Button
+                                                key={`${link.label}-${index}`}
+                                                type="button"
+                                                variant="outline"
+                                                size="sm"
+                                                disabled
+                                            >
+                                                {cleanPageLabel(link.label)}
+                                            </Button>
+                                        ),
+                                    )}
+                                </div>
+                            </nav>
+                        ) : null}
                     </section>
                 </div>
             </div>
@@ -1494,7 +1563,7 @@ function AnalysisCard({
                             <h2 className="font-semibold">{title}</h2>
                             <p className="mt-1 text-sm text-muted-foreground">
                                 {titleIsCompany ? '' : `${company} - `}
-                                analyzed {formatDate(item.created_at)}
+                                Analyzed on {formatDate(item.created_at)}
                             </p>
                             {item.resume_document ? (
                                 <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">

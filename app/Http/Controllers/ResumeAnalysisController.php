@@ -46,7 +46,13 @@ class ResumeAnalysisController extends Controller
                     'mime_type' => $document->mime_type,
                     'created_at' => $document->created_at?->toIso8601String(),
                 ]),
-            'analyses' => ResumeAnalysis::query()->with(['jobApplication.company', 'resumeDocument'])->where('user_id', $userId)->latest()->limit(12)->get(),
+            'analyses' => ResumeAnalysis::query()
+                ->with(['jobApplication.company', 'resumeDocument'])
+                ->where('user_id', $userId)
+                ->latest()
+                ->orderByDesc('resume_analysis_id')
+                ->paginate(5)
+                ->withQueryString(),
             'selectedApplicationId' => $request->integer('application') ?: null,
             'dailyLimit' => $quota['dailyLimit'],
             'analysesToday' => $quota['analysesToday'],
